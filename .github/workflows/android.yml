@@ -1,0 +1,55 @@
+name: Android CI
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v4
+
+      # Provides a `gradle` command, used only if the wrapper is missing from the repo.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      - name: Build web app and sync Capacitor
+        run: |
+          npm ci
+          npm run build:mobile
+          npx cap sync android
+
+      - name: Ensure Gradle wrapper exists
+        run: |
+          if [ ! -f android/gradlew ] || [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "::warning::Gradle wrapper missing from repo; generating it. Commit android/gradlew and android/gradle/wrapper/ to fix permanently."
+            cd android
+            gradle wrapper --gradle-version 8.14.3
+          fi
+
+      - name: Compile the APK
+        run: |
+          sed -i 's/\r$//' android/gradlew
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nrs-field-reference
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
