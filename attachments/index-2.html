@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>NRS Field Reference (Offline PWA)</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-top">
+            <div>
+                <h1>NRS Field Reference</h1>
+                <p class="subtitle">Nevada Revised Statutes • Offline MDC Edition</p>
+            </div>
+            <div class="status-group">
+                <span id="dbStatus" class="badge badge-info">DB Syncing...</span>
+                <span id="networkStatus" class="badge badge-online">Online</span>
+            </div>
+        </div>
+        <div class="search-bar">
+            <input type="search" id="searchInput" placeholder="Search NRS #, keyword, offense, or plate (e.g., 484B, 331, DUI, handicapped)..." autocomplete="off">
+            <button id="clearSearch" title="Clear Search" hidden>&times;</button>
+        </div>
+        <nav class="category-tabs" id="categoryTabs">
+            <button class="tab active" data-category="ALL">All</button>
+            <button class="tab" data-category="Traffic">Traffic (484)</button>
+            <button class="tab" data-category="Parking & Capitol">Parking & Capitol (331)</button>
+            <button class="tab" data-category="Plates & Reg">Plates & Reg (482)</button>
+            <button class="tab" data-category="Criminal">Criminal (193-207)</button>
+            <button class="tab" data-category="Supervision">P&P / Supervision</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="toolbar">
+            <span id="resultCount" class="result-count">Loading statutes...</span>
+            <div class="toolbar-actions">
+                <input type="file" id="importFileInput" accept=".csv,.json" hidden>
+                <button id="importBtn" class="btn btn-secondary" title="Bulk import CSV or JSON">Import CSV/JSON</button>
+                <button id="exportJsonBtn" class="btn btn-secondary" title="Backup offline DB">Export JSON</button>
+                <button id="addStatuteBtn" class="btn btn-primary">+ Add NRS</button>
+            </div>
+        </div>
+
+        <div id="importBanner" class="banner" hidden></div>
+
+        <div id="statuteList" class="statute-list">
+            <!-- Populated dynamically via IndexedDB -->
+        </div>
+    </main>
+
+    <!-- Modal for Adding / Editing Custom Statutes -->
+    <div id="statuteModal" class="modal" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add NRS Entry</h2>
+                <button id="closeModal" class="close-btn">&times;</button>
+            </div>
+            <form id="statuteForm">
+                <input type="hidden" id="entryId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nrsCode">NRS Citation *</label>
+                        <input type="text" id="nrsCode" placeholder="e.g., NRS 484B.250" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nrsCategory">Category *</label>
+                        <select id="nrsCategory" required>
+                            <option value="Traffic">Traffic (484)</option>
+                            <option value="Parking & Capitol">Parking & Capitol (331)</option>
+                            <option value="Plates & Reg">Plates & Reg (482)</option>
+                            <option value="Criminal">Criminal (193-207)</option>
+                            <option value="Supervision">P&P / Supervision</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nrsTitle">Offense / Title *</label>
+                        <input type="text" id="nrsTitle" placeholder="e.g., Failure to Yield at Stop Sign" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nrsLevel">Penalty / Level</label>
+                        <input type="text" id="nrsLevel" placeholder="e.g., Civil Infraction / Misdemeanor">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="nrsSummary">Elements & Field Notes *</label>
+                    <textarea id="nrsSummary" rows="4" placeholder="Key statutory elements, enforcement notes, or bail/fine details..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="nrsTags">Search Keywords (comma-separated)</label>
+                    <input type="text" id="nrsTags" placeholder="e.g., stop sign, yield, intersection, right of way">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancelModal" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save to Offline DB</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
