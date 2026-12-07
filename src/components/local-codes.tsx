@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
-import codesSheet from "@/assets/charge-sheets/nrs-charge-codes.jpg";
-import alcoholSheet from "@/assets/charge-sheets/nrs-accident-alcohol-equip.jpg";
 
 type CodeRow = [cite: string, heading: string, text: string];
 
@@ -32,7 +30,7 @@ const CITIES = [
   },
 ] as const;
 
-type CityId = (typeof CITIES)[number]["id"] | "sheets";
+type CityId = (typeof CITIES)[number]["id"];
 
 export function LocalCodes() {
   const [city, setCity] = useState<CityId>("henderson");
@@ -41,7 +39,6 @@ export function LocalCodes() {
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (city === "sheets") return;
     let cancel = false;
     setRows(null);
     setOpenKey(null);
@@ -87,61 +84,30 @@ export function LocalCodes() {
               {item.label}
             </button>
           ))}
-          <button
-            type="button"
-            onClick={() => setCity("sheets")}
-            className={`min-h-11 shrink-0 rounded-lg border px-3 text-sm font-semibold ${
-              city === "sheets" ? "border-accent bg-accent text-accent-fg" : "border-border bg-bg text-muted"
-            }`}
-          >
-            Charge sheets
-          </button>
         </div>
-        {city === "sheets" ? (
-          <p className="text-sm text-muted">
-            Your scanned NRS charge sheets, kept as photos so the NOC and booking numbers are not retyped.
-          </p>
-        ) : (
-          <>
-            <p className="text-sm text-muted">
-              {selectedCity?.label} municipal code saved {selectedCity?.saved}.{" "}
-              {rows ? `${rows.length.toLocaleString()} sections on this device.` : "Loading the saved code…"}
-            </p>
-            <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-bg px-3">
-              <Search aria-hidden="true" size={16} className="shrink-0 text-muted" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Section or words, at least 2 characters"
-                className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
-              />
-              {query ? (
-                <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="text-muted">
-                  <X size={16} />
-                </button>
-              ) : null}
-            </label>
-          </>
-        )}
+        <p className="text-sm text-muted">
+          {selectedCity?.label} municipal code saved {selectedCity?.saved}.{" "}
+          {rows ? `${rows.length.toLocaleString()} sections on this device.` : "Loading the saved code…"}
+        </p>
+        <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-bg px-3">
+          <Search aria-hidden="true" size={16} className="shrink-0 text-muted" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Section or words, at least 2 characters"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"
+          />
+          {query ? (
+            <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="text-muted">
+              <X size={16} />
+            </button>
+          ) : null}
+        </label>
+
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto px-4 py-3">
-        {city === "sheets" ? (
-          <div className="space-y-4">
-            <figure>
-              <figcaption className="mb-2 text-sm font-semibold">NRS codes</figcaption>
-              <img src={codesSheet} alt="NRS charge code sheet" className="w-full rounded-lg border border-border" />
-            </figure>
-            <figure>
-              <figcaption className="mb-2 text-sm font-semibold">Accident, alcohol, driver, and equipment</figcaption>
-              <img
-                src={alcoholSheet}
-                alt="NRS accident, alcohol, driver, and equipment charge sheet"
-                className="w-full rounded-lg border border-border"
-              />
-            </figure>
-          </div>
-        ) : needle.length < 2 ? (
+        {needle.length < 2 ? (
           <p className="py-8 text-center text-sm text-muted">
             Search a section number or a few words. The full code stays on this device.
           </p>
