@@ -13,7 +13,7 @@ export type FieldEntry = {
 };
 
 // Bump this whenever src/data/field-library.json changes so existing installs pick up new charges.
-export const LIBRARY_VERSION = "2026-12-03";
+export const LIBRARY_VERSION = "2026-12-08";
 const LIBRARY_VERSION_KEY = "nrs_field_library_version";
 
 async function loadLibrary(): Promise<FieldEntry[]> {

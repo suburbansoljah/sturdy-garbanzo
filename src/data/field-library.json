@@ -996,8 +996,8 @@
   "category": "Traffic",
   "title": "Cell Phone Prohibited While Driving - 2nd Offense (55928; WZ: 56695) / 3rd Offense (55929; WZ: 56696)",
   "level": "Traffic Citation / Misdemeanor",
-  "summary": "• Operates a motor vehicle on a highway\n• Manually types/enters/reads non-voice data or holds/uses a handheld wireless communications device without hands-free accessory\n\nSection: 15. Miscellaneous Rules | City B/C: 2003 / 2004 | County NOC: 55928 / 55929",
-  "tags": "Criminal, Traffic & Vehicle, BC 2003 / 2004, NOC 55928 / 55929, Src:FT"
+  "summary": "• Operates a motor vehicle on a highway\n• Manually types/enters/reads non-voice data or holds/uses a handheld wireless communications device without hands-free accessory\n\nSection: 15. Miscellaneous Rules | City B/C: 2003 / 2004 | County NOC: 55928 / 55929 / 56695 / 56696",
+  "tags": "Criminal, Traffic & Vehicle, BC 2003 / 2004, NOC 55928 / 55929 / 56695 / 56696, Src:FT"
  },
  {
   "code": "NRS 484B.165.1",
@@ -1348,8 +1348,8 @@
   "category": "Traffic",
   "title": "Fail to Obey Traffic Control Light (Work Zone)",
   "level": "Traffic Citation / Misdemeanor",
-  "summary": "• Driver approaches an official traffic-control device (including work zone devices)\n• Fails to obey the instructions of the device when no more specific offense applies\n\nSection: 3. Traffic Signs, Signals and Markings | County NOC: 53762",
-  "tags": "Criminal, Traffic & Vehicle, NOC 53762, Src:FT"
+  "summary": "• Driver approaches an official traffic-control device (including work zone devices)\n• Fails to obey the instructions of the device when no more specific offense applies\n\nSection: 3. Traffic Signs, Signals and Markings | City B/C: N/A | County NOC: 53762",
+  "tags": "Criminal, Traffic & Vehicle, BC N/A, NOC 53762, Src:FT"
  },
  {
   "code": "NRS 484B.303",
@@ -1364,8 +1364,8 @@
   "category": "Traffic",
   "title": "Drive Through Private Property to Avoid Traffic Device (Work Zone)",
   "level": "Traffic Citation / Misdemeanor",
-  "summary": "• Approaches an intersection controlled by a traffic-control signal or sign\n• Drives through private or public property/driveway to avoid or evade the traffic-control device\n\nSection: 3. Traffic Signs, Signals and Markings | County NOC: 53763",
-  "tags": "Criminal, Property, Traffic & Vehicle, NOC 53763, Src:FT"
+  "summary": "• Approaches an intersection controlled by a traffic-control signal or sign\n• Drives through private or public property/driveway to avoid or evade the traffic-control device\n\nSection: 3. Traffic Signs, Signals and Markings | City B/C: N/A | County NOC: 53763",
+  "tags": "Criminal, Property, Traffic & Vehicle, BC N/A, NOC 53763, Src:FT"
  },
  {
   "code": "NRS 484B.307.7 (BC 0501)",
@@ -1428,8 +1428,8 @@
   "category": "Traffic",
   "title": "Drive on Highway Marked Closed to Traffic (Work Zone NOC: 53893)",
   "level": "Traffic Citation / Misdemeanor",
-  "summary": "• Drives a vehicle upon a highway or section of highway\n• That has been officially closed to traffic by barricades, signs, or peace officer\n\nSection: 15. Miscellaneous Rules | Cross-Codes: CCO 14.60.120, LVO 11.50.060 | City B/C: 1515 | County NOC: 53980 / 53982",
-  "tags": "Criminal, Traffic & Vehicle, CCO 14.60.120, LVO 11.50.060, BC 1515, NOC 53980 / 53982, Src:CG/FT, Alt: CCO 14.60.120, LVO 11.50.060"
+  "summary": "• Drives a vehicle upon a highway or section of highway\n• That has been officially closed to traffic by barricades, signs, or peace officer\n\nSection: 15. Miscellaneous Rules | Cross-Codes: CCO 14.60.120, LVO 11.50.060 | City B/C: 1515 | County NOC: 53980 / 53982 / 53893",
+  "tags": "Criminal, Traffic & Vehicle, CCO 14.60.120, LVO 11.50.060, BC 1515, NOC 53980 / 53982 / 53893, Src:CG/FT, Alt: CCO 14.60.120, LVO 11.50.060"
  },
  {
   "code": "NRS 484B.330",
@@ -1812,16 +1812,16 @@
   "category": "Traffic",
   "title": "Speed Faster Than Posted 16–20 MPH Over (11–20 Over NOC: 53853; WZ: 53866)",
   "level": "Traffic Citation / Misdemeanor",
-  "summary": "• Drives a vehicle upon a highway\n• At a speed greater than reasonable/prudent for conditions or exceeding the posted/statutory speed limit (enhanced in work zones)\n\nSection: 4. Speed | Cross-Codes: LVO 11.16.070 | City B/C: 1019 | County NOC: 53851 / 53853",
-  "tags": "Criminal, Traffic & Vehicle, LVO 11.16.070, BC 1019, NOC 53851 / 53853, Src:CG/FT/AA, Alt: LVO 11.16.070"
+  "summary": "• Drives a vehicle upon a highway\n• At a speed greater than reasonable/prudent for conditions or exceeding the posted/statutory speed limit (enhanced in work zones)\n\nSection: 4. Speed | Cross-Codes: LVO 11.16.070 | City B/C: 1019 | County NOC: 53851 / 53853 / 53866",
+  "tags": "Criminal, Traffic & Vehicle, LVO 11.16.070, BC 1019, NOC 53851 / 53853 / 53866, Src:CG/FT/AA, Alt: LVO 11.16.070"
  },
  {
   "code": "NRS 484B.600c (BC 1020 / 1032)",
   "category": "Traffic",
   "title": "Speed Faster Than Posted 21+ / 21–30 MPH Over (Work Zone NOC: 53867)",
   "level": "Traffic Citation / Misdemeanor",
-  "summary": "• Drives a vehicle upon a highway\n• At a speed greater than reasonable/prudent for conditions or exceeding the posted/statutory speed limit (enhanced in work zones)\n\nSection: 4. Speed | Cross-Codes: LVO 11.16.070 | City B/C: 1020 / 1032 | County NOC: 53852 / 53854",
-  "tags": "Criminal, Traffic & Vehicle, LVO 11.16.070, BC 1020 / 1032, NOC 53852 / 53854, Src:CG/FT/AA, Alt: LVO 11.16.070"
+  "summary": "• Drives a vehicle upon a highway\n• At a speed greater than reasonable/prudent for conditions or exceeding the posted/statutory speed limit (enhanced in work zones)\n\nSection: 4. Speed | Cross-Codes: LVO 11.16.070 | City B/C: 1020 / 1032 | County NOC: 53852 / 53854 / 53867",
+  "tags": "Criminal, Traffic & Vehicle, LVO 11.16.070, BC 1020 / 1032, NOC 53852 / 53854 / 53867, Src:CG/FT/AA, Alt: LVO 11.16.070"
  },
  {
   "code": "NRS 484B.603",
@@ -1900,8 +1900,8 @@
   "category": "Traffic",
   "title": "Drive Vehicle in Speed Contest / Participate or Organize Speed Contest on Public Highway (WZ: 55049)",
   "level": "Traffic Citation / Misdemeanor",
-  "summary": "• Drives a vehicle in, or organizes/facilitates, an unauthorized speed contest or race\n• Upon a public highway (enhanced in work zones)\n\nSection: 4. Speed | Cross-Codes: CCO 14.24.060 | City B/C: 1008 / 3624 | County NOC: 53894 / 55043",
-  "tags": "Criminal, Traffic & Vehicle, CCO 14.24.060, BC 1008 / 3624, NOC 53894 / 55043, Src:CG/FT, Alt: CCO 14.24.060"
+  "summary": "• Drives a vehicle in, or organizes/facilitates, an unauthorized speed contest or race\n• Upon a public highway (enhanced in work zones)\n\nSection: 4. Speed | Cross-Codes: CCO 14.24.060 | City B/C: 1008 / 3624 | County NOC: 53894 / 55043 / 55049",
+  "tags": "Criminal, Traffic & Vehicle, CCO 14.24.060, BC 1008 / 3624, NOC 53894 / 55043 / 55049, Src:CG/FT, Alt: CCO 14.24.060"
  },
  {
   "code": "NRS 484B.653.10",
