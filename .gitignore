@@ -1,9 +1,5 @@
 node_modules/
-dist/
 dist-mobile/
-.vercel/
-screenshots/
-artifacts/
 *.log
 .DS_Store
 android/.gradle/

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
@@ -18,24 +20,47 @@ function androidShellPlugin(): Plugin {
   };
 }
 
+/** Lists the files in mobile/public/downloads so the Downloads page needs no hand-edited list. */
+function listDownloads() {
+  const dir = resolve(import.meta.dirname, "mobile/public/downloads");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => !name.startsWith(".") && !/^readme/i.test(name) && statSync(resolve(dir, name)).isFile())
+    .sort((a, b) => a.localeCompare(b))
+    .map((file) => ({
+      file,
+      title: file.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim(),
+      size: statSync(resolve(dir, file)).size,
+      hash: createHash("md5").update(readFileSync(resolve(dir, file))).digest("hex"),
+    }));
+}
+
 /** Cache the built app so the Toughpad keeps working after it leaves the dock. */
 function pwaPlugin(): Plugin {
   return {
     name: "mdc-pwa",
     apply: "build",
     generateBundle(_, bundle) {
+      const downloads = listDownloads();
+      this.emitFile({
+        type: "asset",
+        fileName: "downloads.json",
+        source: JSON.stringify(downloads.map(({ file, title, size }) => ({ file, title, size }))),
+      });
       const assets = [
         ...new Set([
           "./index.html",
           "./manifest.webmanifest",
           "./icons/icon-192.png",
           "./icons/icon-512.png",
+          "./downloads.json",
+          ...downloads.map(({ file }) => `./downloads/${encodeURIComponent(file)}`),
           ...Object.keys(bundle)
             .filter((name) => !name.endsWith(".map"))
             .map((name) => `./${name}`),
         ]),
       ];
-      const source = `const CACHE = ${JSON.stringify(`nvsp-${assets.length}-${assets.join("").length}`)};
+      const source = `const CACHE = ${JSON.stringify(`nvsp-${assets.length}-${assets.join("").length}-${createHash("md5").update(downloads.map((d) => d.hash).join("")).digest("hex").slice(0, 8)}`)};
 const SHELL = ${JSON.stringify(assets)};
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -98,7 +123,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), androidShellPlugin(), pwaPlugin()],
   resolve: {
     alias: [
-      { find: "@/lib/nrs-api", replacement: resolve(import.meta.dirname, "src/lib/nrs-api.mobile.ts") },
       { find: "@", replacement: resolve(import.meta.dirname, "src") },
     ],
   },
