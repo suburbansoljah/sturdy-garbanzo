@@ -9,8 +9,8 @@
   { "group": "Agencies", "name": "Clark County Park Police", "number": "702-455-7532", "note": "" },
   { "group": "Agencies", "name": "Clark County School Police", "number": "702-799-7830", "note": "" },
   { "group": "Agencies", "name": "City of Las Vegas Animal Control", "number": "702-229-6444", "note": "Option 2" },
-  { "group": "Jails", "name": "CCDC", "number": "702-671-5844", "note": "" }
-  { "group": "Jails", "name": "Las Vegas City Jail", "number": "702-229-6531", "note": "" }
-  { "group": "Jails", "name": "North Las Vegas Community Corrections", "number": "702-633-5941", "note": "" }
+  { "group": "Jails", "name": "CCDC", "number": "702-671-5844", "note": "" },
+  { "group": "Jails", "name": "Las Vegas City Jail", "number": "702-229-6531", "note": "" },
+  { "group": "Jails", "name": "North Las Vegas Community Corrections", "number": "702-633-5941", "note": "" },
   { "group": "Jails", "name": "Henderson Detention Center", "number": "702-267-5245", "note": "Option 9" }
 ]
