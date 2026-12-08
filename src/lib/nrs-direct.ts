@@ -68,7 +68,31 @@ export function fetchNrsIndex(): Promise<NrsTitle[]> {
     });
 }
 
-export function fetchNrsChapter(file: string): Promise<NrsChapterDoc> {
+/**
+ * Chapters published with the app (see scripts/build-nrs-chapters.mjs). Browsers cannot read the
+ * Legislature's site directly, so the installed web app loads its own copy; the Android app
+ * and offline use fall back to the live site and the saved criminal-law chapters.
+ */
+async function fetchPublishedChapter(file: string): Promise<NrsChapterDoc | null> {
+  if (Capacitor.isNativePlatform()) return null;
+  try {
+    const response = await fetch(new URL(`nrs/${file}.json`, document.baseURI), { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) return null;
+    const doc = (await response.json()) as NrsChapterDoc;
+    return doc && Array.isArray(doc.sections) ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchNrsChapter(file: string): Promise<NrsChapterDoc> {
+  if (!isNrsFile(file)) throw new Error("Unknown chapter");
+  const published = await fetchPublishedChapter(file);
+  if (published) return published;
+  return fetchNrsChapterLive(file);
+}
+
+function fetchNrsChapterLive(file: string): Promise<NrsChapterDoc> {
   if (!isNrsFile(file)) return Promise.reject(new Error("Unknown chapter"));
   const local = savedChapter(file);
   if (!navigator.onLine) {

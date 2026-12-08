@@ -27,6 +27,8 @@ export type Plate = {
   prefix: string;
   full: string;
   small: string;
+  /** Optional replacement for the "Full … · Small …" line on the plate card. */
+  detail?: string;
   status: string;
 };
 
@@ -1136,6 +1138,14 @@ export const statutes: Statute[] = [
 ];
 
 export const plates: Plate[] = [
+  {
+    "type": "All Temporary Placards",
+    "prefix": "TEMP",
+    "full": "Placard Number",
+    "small": "Change Type to TM",
+    "detail": "Full Placard Number · Change Type to TM",
+    "status": "Active"
+  },
   {
     "type": "Agriculture",
     "prefix": "AG",
