@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build:mobile": "vite build --config vite.mobile.config.ts",
+    "build:chapters": "node --experimental-strip-types scripts/build-nrs-chapters.mjs",
     "build:offenses": "node --experimental-strip-types scripts/build-offenses.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

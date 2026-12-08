@@ -1,4 +1,4 @@
-# Capitol Police Field Guide
+# Capitol Police Patrol Assist
 
 Offline field reference (PWA and Android app) for NRS statutes, plate prefixes, local codes, and booking codes.
 

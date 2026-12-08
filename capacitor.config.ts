@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.nrsfield.reference",
-  appName: "NVSP Field Guide",
+  appName: "Capitol Police Patrol Assist",
   webDir: "dist-mobile",
   server: {
     androidScheme: "https",
