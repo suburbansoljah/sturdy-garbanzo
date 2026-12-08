@@ -60,7 +60,7 @@ export function AboutPage() {
     <div className="space-y-4">
       <section className={cardClass}>
         <p className="font-mono text-xs font-medium tracking-widest text-accent">NV STATE POLICE</p>
-        <h3 className="mt-1 text-xl font-semibold">Capitol Police Field Guide</h3>
+        <h3 className="mt-1 text-xl font-semibold">Capitol Police Patrol Assist</h3>
         <p className="mt-3 text-base text-muted">
           An offline field reference for NRS statutes, plate prefixes, local codes, and booking codes. Everything
           works without a connection once the app has loaded; the map needs a connection.
@@ -226,6 +226,64 @@ export function NotesPage() {
         </select>
       </label>
     </div>
+  );
+}
+
+/* -------------------------------- Miranda -------------------------------- */
+
+const MIRANDA_WARNING = [
+  "You have the right to remain silent.",
+  "Anything you say can be used against you in a court of law.",
+  "You have the right to the presence of an attorney.",
+  "If you cannot afford an attorney, one will be appointed to you.",
+  "Do you understand these rights?",
+];
+
+function formatStamp(date: Date) {
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${two(date.getMonth() + 1)}/${two(date.getDate())}/${date.getFullYear()} ${two(date.getHours())}:${two(date.getMinutes())}`;
+}
+
+/** Adds text to the end of the saved call notes, the same notes the Call Notes page shows. */
+function appendToCallNotes(addition: string) {
+  const current = loadNotes(loadExpiryHours());
+  const text = current.text ? `${current.text.replace(/\s+$/, "")}\n\n${addition}` : addition;
+  writeStore(NOTES_KEY, JSON.stringify({ text, updatedAt: Date.now() }));
+}
+
+export function MirandaPage({ onGoToNotes }: { onGoToNotes: () => void }) {
+  function markRead() {
+    const stamp = formatStamp(new Date());
+    appendToCallNotes([`Miranda read at ${stamp}`, ...MIRANDA_WARNING.map((line, index) => `${index + 1}. ${line}`)].join("\n"));
+    onGoToNotes();
+  }
+
+  return (
+    <div className="space-y-4">
+      <section className={cardClass}>
+        <ol className="space-y-3 text-lg leading-snug">
+          {MIRANDA_WARNING.map((line, index) => (
+            <li key={line} className="flex gap-3">
+              <span className="w-5 shrink-0 font-semibold text-accent">{index + 1}.</span>
+              <span>{line}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <button type="button" onClick={markRead} className={`${primaryButtonClass} min-h-14 w-full text-base`}>
+        Miranda Read
+      </button>
+    </div>
+  );
+}
+
+/* ---------------------------------- SFST ---------------------------------- */
+
+export function SfstPage() {
+  return (
+    <section className={cardClass}>
+      <p className="text-lg font-semibold">Coming soon</p>
+    </section>
   );
 }
 

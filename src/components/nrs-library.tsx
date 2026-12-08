@@ -72,7 +72,11 @@ export function NrsLibrary() {
       setFocusCite(wanted?.cite ?? null);
       setDoc(next);
     } catch {
-      setDocError("That chapter did not load. Try it again.");
+      setDocError(
+        navigator.onLine
+          ? "That chapter did not load. Try it again."
+          : "This chapter is not saved on this device. Connect to the internet and try again.",
+      );
     } finally {
       setLoadingFile(null);
     }
@@ -141,6 +145,7 @@ export function NrsLibrary() {
         </div>
       ) : (
       <div>
+      <p className="mt-3 text-sm text-muted">You are viewing the current NRS library from the Nevada Legislature.</p>
       <div className="relative mt-3">
         <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" size={18} />
         <label htmlFor="nrs-search" className="sr-only">

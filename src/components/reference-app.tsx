@@ -37,7 +37,7 @@ type FilterId =
 type DeskTab = "field" | "nrs" | "local" | "map";
 
 const TABS: { id: DeskTab; label: string }[] = [
-  { id: "field", label: "Field" },
+  { id: "field", label: "Common" },
   { id: "nrs", label: "NRS" },
   { id: "local", label: "Local" },
   { id: "map", label: "Map" },
@@ -354,7 +354,7 @@ export function ReferenceApp() {
             <img src={badgeUrl} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
             <div className="min-w-0">
               <p className="font-mono text-xs font-medium tracking-widest text-accent">NV STATE POLICE</p>
-              <h1 className="text-lg font-semibold leading-tight">Capitol Police Field Guide</h1>
+              <h1 className="text-lg font-semibold leading-tight">Capitol Police Patrol Assist</h1>
             </div>
             <button
               type="button"
@@ -613,7 +613,7 @@ export function ReferenceApp() {
           setMenuPage(page);
         }}
       />
-      {menuPage ? <MenuPage page={menuPage} onBack={() => setMenuPage(null)} /> : null}
+      {menuPage ? <MenuPage page={menuPage} onBack={() => setMenuPage(null)} onNavigate={setMenuPage} /> : null}
 
       {draft ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center">
@@ -722,7 +722,7 @@ function PlateRow({ plate }: { plate: Plate }) {
       <div className="min-w-0">
         <p className="font-semibold leading-snug">{plate.type}</p>
         <p className="mt-0.5 text-sm text-muted">
-          Full {plate.full} · Small {plate.small}
+          {plate.detail ?? `Full ${plate.full} · Small ${plate.small}`}
           <span className={retired ? "text-cat-a" : "text-cat-e"}> · {plate.status}</span>
         </p>
       </div>

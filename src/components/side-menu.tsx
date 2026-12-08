@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowLeft, CircleHelp, Download, FileText, Info, Link2, NotebookPen, Phone, X } from "lucide-react";
+import { ArrowLeft, CircleHelp, ClipboardCheck, Download, FileText, Info, Link2, NotebookPen, Phone, Scale, X } from "lucide-react";
 import {
   AboutPage,
   DirectoryPage,
   DownloadsPage,
   LinksPage,
+  MirandaPage,
   NotesPage,
+  SfstPage,
   TemplatesPage,
   TutorialPage,
 } from "@/components/menu-pages";
 import { getTheme, setTheme } from "@/lib/theme";
 
-export type MenuPageId = "about" | "notes" | "directory" | "templates" | "downloads" | "links" | "tutorial";
+export type MenuPageId = "about" | "notes" | "miranda" | "sfst" | "directory" | "templates" | "downloads" | "links" | "tutorial";
 
 const MENU_ITEMS: { id: MenuPageId; label: string; icon: ComponentType<{ size?: number }> }[] = [
   { id: "notes", label: "Call Notes", icon: NotebookPen },
+  { id: "miranda", label: "Miranda", icon: Scale },
+  { id: "sfst", label: "SFST", icon: ClipboardCheck },
   { id: "directory", label: "Phone Directory", icon: Phone },
   { id: "templates", label: "Templates", icon: FileText },
   { id: "downloads", label: "Downloads", icon: Download },
@@ -26,6 +30,8 @@ const MENU_ITEMS: { id: MenuPageId; label: string; icon: ComponentType<{ size?: 
 const PAGE_TITLES: Record<MenuPageId, string> = {
   about: "About",
   notes: "Call Notes",
+  miranda: "Miranda",
+  sfst: "SFST",
   directory: "Phone Directory",
   templates: "Templates",
   downloads: "Downloads",
@@ -126,7 +132,7 @@ export function SideMenu({
   );
 }
 
-export function MenuPage({ page, onBack }: { page: MenuPageId; onBack: () => void }) {
+export function MenuPage({ page, onBack, onNavigate }: { page: MenuPageId; onBack: () => void; onNavigate: (page: MenuPageId) => void }) {
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-bg text-fg">
       <header className="safe-top shrink-0 border-b border-border bg-surface">
@@ -147,6 +153,8 @@ export function MenuPage({ page, onBack }: { page: MenuPageId; onBack: () => voi
         <div className="mx-auto max-w-3xl px-4 py-4">
           {page === "about" ? <AboutPage /> : null}
           {page === "notes" ? <NotesPage /> : null}
+          {page === "miranda" ? <MirandaPage onGoToNotes={() => onNavigate("notes")} /> : null}
+          {page === "sfst" ? <SfstPage /> : null}
           {page === "directory" ? <DirectoryPage /> : null}
           {page === "templates" ? <TemplatesPage /> : null}
           {page === "downloads" ? <DownloadsPage /> : null}
