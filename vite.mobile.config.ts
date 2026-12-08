@@ -35,6 +35,15 @@ function listDownloads() {
     }));
 }
 
+/** When the NRS chapters were last downloaded; part of the cache name so new copies replace old ones. */
+function nrsStamp() {
+  try {
+    return String(JSON.parse(readFileSync(resolve(import.meta.dirname, "mobile/public/nrs/stamp.json"), "utf8")).generatedAt ?? "");
+  } catch {
+    return "";
+  }
+}
+
 /** Cache the built app so the Toughpad keeps working after it leaves the dock. */
 function pwaPlugin(): Plugin {
   return {
@@ -60,7 +69,7 @@ function pwaPlugin(): Plugin {
             .map((name) => `./${name}`),
         ]),
       ];
-      const source = `const CACHE = ${JSON.stringify(`nvsp-${assets.length}-${assets.join("").length}-${createHash("md5").update(downloads.map((d) => d.hash).join("")).digest("hex").slice(0, 8)}`)};
+      const source = `const CACHE = ${JSON.stringify(`nvsp-${assets.length}-${assets.join("").length}-${createHash("md5").update(downloads.map((d) => d.hash).join("") + nrsStamp()).digest("hex").slice(0, 8)}`)};
 const SHELL = ${JSON.stringify(assets)};
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
