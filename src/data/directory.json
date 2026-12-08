@@ -1,6 +1,17 @@
 [
-  { "group": "Dispatch", "name": "Dispatch (placeholder)", "number": "555-0100", "note": "Replace with the real number" },
-  { "group": "Dispatch", "name": "Records (placeholder)", "number": "555-0101", "note": "Replace with the real number" },
-  { "group": "Command", "name": "Duty Sergeant (placeholder)", "number": "555-0110", "note": "Replace with the real number" },
-  { "group": "Agencies", "name": "Detention Intake (placeholder)", "number": "555-0120", "note": "Replace with the real number" }
+  { "group": "Dispatch", "name": "Dispatch (placeholder)", "number": "702-432-5393", "note": "24 Hours" },
+  { "group": "Agencies", "name": "LVMPD", "number": "702-828-3111", "note": "" },
+  { "group": "Agencies", "name": "NLVPD", "number": "702-633-9111", "note": "" },
+  { "group": "Agencies", "name": "HPD", "number": "702-267-5000", "note": "" },
+  { "group": "Agencies", "name": "Las Vegas City Marshals", "number": "702-229-6444", "note": "" },
+  { "group": "Agencies", "name": "North Las Vegas Court Marshals", "number": "702-5633-1130", "note": "" },
+  { "group": "Agencies", "name": "Henderson Court Marshals", "number": "702-267-3370", "note": "" },
+  { "group": "Agencies", "name": "Clark County Park Police", "number": "702-455-7532", "note": "" },
+  { "group": "Agencies", "name": "Clark County School Police", "number": "702-799-7830", "note": "" },
+  { "group": "Agencies", "name": "City of Las Vegas Animal Control", "number": "702-229-6444", "note": "Option 2" },
+  { "group": "Jails", "name": "CCDC", "number": "702-671-5844", "note": "" }
+  { "group": "Jails", "name": "Las Vegas City Jail", "number": "702-229-6531", "note": "" }
+  { "group": "Jails", "name": "North Las Vegas Community Corrections", "number": "702-633-5941", "note": "" }
+  { "group": "Jails", "name": "Henderson Detention Center", "number": "702-267-5245", "note": "Option 9" }
+
 ]
