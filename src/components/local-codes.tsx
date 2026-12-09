@@ -33,7 +33,7 @@ const CITIES = [
 type CityId = (typeof CITIES)[number]["id"];
 
 export function LocalCodes() {
-  const [city, setCity] = useState<CityId>("henderson");
+  const [city, setCity] = useState<CityId>("las-vegas");
   const [rows, setRows] = useState<CodeRow[] | null>(null);
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
