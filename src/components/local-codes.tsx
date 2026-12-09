@@ -5,16 +5,16 @@ type CodeRow = [cite: string, heading: string, text: string];
 
 const CITIES = [
   {
-    id: "henderson",
-    label: "Henderson",
-    saved: "Sep 15, 2026",
-    load: () => import("@/data/local/henderson.json"),
-  },
-  {
     id: "las-vegas",
     label: "Las Vegas",
     saved: "Jun 29, 2026",
     load: () => import("@/data/local/las-vegas.json"),
+  },  
+  {
+    id: "clark",
+    label: "Clark County",
+    saved: "Aug 25, 2026",
+    load: () => import("@/data/local/clark-county.json"),
   },
   {
     id: "north-las-vegas",
@@ -23,10 +23,10 @@ const CITIES = [
     load: () => import("@/data/local/north-las-vegas.json"),
   },
   {
-    id: "clark",
-    label: "Clark County",
-    saved: "Aug 25, 2026",
-    load: () => import("@/data/local/clark-county.json"),
+    id: "henderson",
+    label: "Henderson",
+    saved: "Sep 15, 2026",
+    load: () => import("@/data/local/henderson.json"),
   },
 ] as const;
 
