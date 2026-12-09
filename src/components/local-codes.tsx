@@ -109,7 +109,7 @@ export function LocalCodes() {
       <div className="min-h-0 flex-1 overflow-auto px-4 py-3">
         {needle.length < 2 ? (
           <p className="py-8 text-center text-sm text-muted">
-            Search a section number or a few words. The full code stays on this device.
+            CIty and County Ordinance COdes. Search a section number or a few words. The full code stays on this device.
           </p>
         ) : matches.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted">No matching sections in this saved code.</p>
