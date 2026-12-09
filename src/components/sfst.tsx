@@ -24,33 +24,32 @@ type Step = "hgn" | "wat" | "ols" | "summary";
 
 const HGN_CLUES = [
   { id: "smooth", title: "Lack of Smooth Pursuit", hint: "Eyes jerk or jump instead of moving smoothly. 2 seconds out, 2 seconds back." },
-  { id: "maxDev", title: "Distinct and Sustained Nystagmus at Max Deviation", hint: "Jerking is clear and holds at the side. Hold a minimum of 4 seconds." },
-  { id: "onset45", title: "Nystagmus Onset Prior to 45 Degrees", hint: "Jerking starts before 45 degrees from center. Move at a speed taking 4 seconds." },
+  { id: "maxDev", title: "Distinct and Sustained Nystagmus at Maximum Deviation", hint: "Jerking is clear and holds at the side. Hold a minimum of 4 seconds." },
+  { id: "onset45", title: "Onset of Nystagmus Prior to 45 Degrees", hint: "Jerking starts before 45 degrees from center. Move at a speed taking 4 seconds." },
 ] as const;
 
 const WAT_CLUES = [
-  { id: "balance", label: "Fails to maintain balance", hint: "During instructions: steps out of the starting stance or loses balance.", stage: "instruction" },
+  { id: "balance", label: "Cannot keep balance while listening to the instructions", hint: "During instructions: steps out of the starting stance or loses balance.", stage: "instruction" },
   { id: "tooSoon", label: "Starts too soon", hint: "Begins before the instructions are finished.", stage: "instruction" },
   { id: "stops", label: "Stops while walking", hint: "Pauses to steady themselves.", stage: "walking" },
-  { id: "heelToe", label: "Misses heel-to-toe", hint: "Gap of more than half an inch between heel and toe.", stage: "walking" },
-  { id: "offLine", label: "Steps off line", hint: "Steps completely off the real or imaginary line.", stage: "walking" },
-  { id: "arms", label: "Raises arms for balance", hint: "Arms more than about six inches from the sides.", stage: "walking" },
+  { id: "heelToe", label: "Does not touch heel-to-toe", hint: "Gap of more than half an inch between heel and toe.", stage: "walking" },
+  { id: "offLine", label: "Steps off the line", hint: "Steps completely off the real or imaginary line.", stage: "walking" },
+  { id: "arms", label: "Use(s) arms to balance", hint: "Arms more than about six inches from the sides.", stage: "walking" },
   { id: "turn", label: "Improper turn", hint: "Turns wrong or does not turn with several small steps.", stage: "walking" },
-  { id: "steps", label: "Wrong number of steps", hint: "Anything other than nine steps in each direction.", stage: "walking" },
+  { id: "steps", label: "Incorrect number of steps", hint: "Anything other than nine steps in each direction.", stage: "walking" },
 ] as const;
 
 const OLS_CLUES = [
-  { id: "foot", label: "Puts foot down", hint: "Lowers the raised foot before the test ends." },
-  { id: "arms", label: "Uses arms for balance", hint: "Raises arms away from the sides." },
-  { id: "sways", label: "Sways", hint: "Noticeable side-to-side or back-and-forth swaying." },
-  { id: "hops", label: "Hops", hint: "Hops on the standing foot to keep balance." },
+  { id: "sways", label: "Sways while balancing", hint: "Noticeable side to side or front to back movement of the elevated foot or of the subject's body." },
+  { id: "arms", label: "Uses arm(s) to balance", hint: "Moves one or both arm(s) 6 or more inches from the side of the body." },  
+  { id: "hops", label: "Hopping", hint: "Resorts to hopping in order to maintain balance." },
+  { id: "foot", label: "Puts foot down", hint: "Putting the foot down one or more times during the 30 second count." },
 ] as const;
 
 const ALT_TESTS = [
   { id: "alphabet", label: "Alphabet", hint: "" },
   { id: "fingerCount", label: "Finger Count", hint: "1, 2, 3, 4; 4, 3, 2, 1; each finger to thumb" },
   { id: "romberg", label: "Romberg", hint: "Close eyes, tilt head back, hands at sides, stop after 30 seconds" },
-  { id: "handClap", label: "Hand Clap", hint: "Count to 10; front and back of palm is one number" },
   { id: "noseTouch", label: "Nose Touch", hint: 'Close eyes; touch tip of nose with tip of index finger as instructed (call "right" or "left")' },
 ] as const;
 
@@ -65,29 +64,29 @@ const SCRIPTS = {
     "Follow the stimulus with your eyes, but do not move your head. Focus on the stimulus until I tell you to stop.",
   ],
   watInstruction: [
-    "Place your left foot on a line (real or imaginary) and put your right heel against the toe of your left foot.",
-    "Place your arms by your sides.",
-    "Maintain this position and do not do anything until I tell you to start.",
-    "Do you understand?",
+    "Place your left foot on the line (real or imaginary).",
+    "Place your right foot on the line ahead of the left foot, with the heel of your right foot against the toe of the left foot.",
+    "Place your arms down at your sides.",
+    "Maintain this position until I have completed the instructions. Do not start to walk until told to do so.",
+    "Do you understand the instructions so far? (Make sure subject indicates understanding.)",
   ],
   watWalking: [
-    "When I tell you to start, take nine heel-to-toe steps along a line, and nine heel-to-toe steps back down the line.",
-    "On the ninth step, keep your front foot on the line and turn by taking several small steps with the other foot.",
-    "Keep your arms by your sides, count your steps out loud, and keep watching your feet.",
-    "Once you begin to walk, do not stop until the test is completed.",
-    "Do you understand?",
+    "When I tell you to start, take nine heel-to-toe steps on the line, turn, and take nine heel-to-toe steps down the line.",
+    "When you turn, keep the front (lead) foot on the line, and turn by taking a series of small steps with the other foot, like this.",
+    "While you are walking, keep your arms at your sides, watch your feet at all times, and count your steps out loud.",
+    "Once you start walking, don’t stop until you have completed the test.",
+    "Do you understand the instructions? (Make sure subject understands.)",
   ],
   olsInstruction: [
-    "Stand with your feet together.",
-    "Keep your arms by your sides.",
-    "Maintain that position until told to do otherwise.",
-    "Do you understand?",
+    "Please stand with your feet together and your arms down at the sides, like this.",
+    "Do not start to perform the test until I tell you to do so.",
+    "Do you understand the instructions so far?",
   ],
   olsBalance: [
-    "When I tell you to start, raise one leg approximately 6 inches off the ground, foot parallel to the ground.",
-    "Keep both legs straight, arms at your sides.",
-    "Keep your eyes on the elevated foot.",
-    "While holding that position, count out loud (one thousand-one, one thousand-two) until told to stop. This test will take approximately 30 seconds.",
+    "When I tell you to start, raise either leg with the foot approximately six inches off the ground, keeping your foot parallel to the ground.",
+    "Keep both legs straight and your arms at your side.",
+    "While holding that position, count out loud in the following manner: “one thousand one, one thousand two, one thousand three,” and so on until told to stop.",
+    "Keep your arms at your sides at all times and keep watching the raised foot.",
     "Do you understand?",
   ],
 };
@@ -444,8 +443,7 @@ export function SfstPage({ onGoToNotes }: { onGoToNotes: () => void }) {
           max={6}
           extra={
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              This app is a clue-capture aid for trained officers only. Results are not a diagnostic tool and must not be used as sole evidence of
-              impairment. Consult applicable law, department policy, and prosecutorial standards before acting on any result.
+              This app is a clue-capture aid.
             </p>
           }
         />
@@ -639,7 +637,7 @@ export function SfstPage({ onGoToNotes }: { onGoToNotes: () => void }) {
         <RotateCcw size={18} /> Start a new SFST
       </button>
       <p className="px-2 text-center text-xs leading-relaxed text-muted">
-        Clue-capture aid for trained officers only. Not a diagnostic tool; not sole evidence of impairment.
+        This app is a clue-capture aid.
       </p>
     </div>
   );
