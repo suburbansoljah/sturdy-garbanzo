@@ -30,6 +30,13 @@ jobs:
       - name: Install packages
         run: npm ci
 
+      # Saves every NRS chapter with the app so any chapter opens in the installed web app.
+      # If the Legislature's site is slow or down, this step is skipped and the build still runs.
+      - name: Download NRS chapters
+        continue-on-error: true
+        timeout-minutes: 20
+        run: node --experimental-strip-types scripts/build-nrs-chapters.mjs
+
       - name: Build the installable guide
         run: npm run build:mobile
 
