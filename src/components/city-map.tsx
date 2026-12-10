@@ -30,7 +30,7 @@ export function CityMap() {
   return (
     <div className="safe-bottom flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
-        <p className="text-sm text-muted">Am I In Vegas — City of Las Vegas limits</p>
+        <p className="text-sm text-muted">City of Las Vegas Jurisdiction Finder – INTERNET CONNECTION REQUIRED</p>
         <a
           href={MAP_URL}
           target="_blank"
