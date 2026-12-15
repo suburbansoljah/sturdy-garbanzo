@@ -44,6 +44,15 @@ function nrsStamp() {
   }
 }
 
+/** Fingerprint of the jurisdiction map page; part of the cache name so a new page replaces the saved one. */
+function mapPageHash() {
+  try {
+    return createHash("md5").update(readFileSync(resolve(import.meta.dirname, "mobile/public/jurisdiction/index.html"))).digest("hex").slice(0, 8);
+  } catch {
+    return "";
+  }
+}
+
 /** Cache the built app so the Toughpad keeps working after it leaves the dock. */
 function pwaPlugin(): Plugin {
   return {
@@ -63,13 +72,14 @@ function pwaPlugin(): Plugin {
           "./icons/icon-192.png",
           "./icons/icon-512.png",
           "./downloads.json",
+          "./jurisdiction/index.html",
           ...downloads.map(({ file }) => `./downloads/${encodeURIComponent(file)}`),
           ...Object.keys(bundle)
             .filter((name) => !name.endsWith(".map"))
             .map((name) => `./${name}`),
         ]),
       ];
-      const source = `const CACHE = ${JSON.stringify(`nvsp-${assets.length}-${assets.join("").length}-${createHash("md5").update(downloads.map((d) => d.hash).join("") + nrsStamp()).digest("hex").slice(0, 8)}`)};
+      const source = `const CACHE = ${JSON.stringify(`nvsp-${assets.length}-${assets.join("").length}-${createHash("md5").update(downloads.map((d) => d.hash).join("") + nrsStamp() + mapPageHash()).digest("hex").slice(0, 8)}`)};
 const SHELL = ${JSON.stringify(assets)};
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -77,7 +87,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== "nrs-live").map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== "nrs-live" && key !== "map-libs").map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });
@@ -89,23 +99,53 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkThenCache(request, "nrs-live"));
     return;
   }
+  if (url.hostname === "cdnjs.cloudflare.com" && url.pathname.includes("/leaflet/")) {
+    event.respondWith(cacheThenNetwork(request, "map-libs"));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    event.respondWith(openApp(request));
+    const appRoot = new URL("./", self.location).pathname;
+    const isApp = url.pathname === appRoot || url.pathname === appRoot + "index.html";
+    event.respondWith(isApp ? openApp(request) : openPage(request));
     return;
   }
   event.respondWith(
     caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-      if (response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then((cache) => cache.put(request, copy));
+      }
       return response;
     })),
   );
 });
 function networkThenCache(request, name) {
   return fetch(request).then((response) => {
-    if (response.ok) caches.open(name).then((cache) => cache.put(request, response.clone()));
+    if (response.ok) {
+      const copy = response.clone();
+      caches.open(name).then((cache) => cache.put(request, copy));
+    }
     return response;
   }).catch(async () => (await caches.match(request)) || new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } }));
+}
+function cacheThenNetwork(request, name) {
+  return caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+    if (response.ok || response.type === "opaque") {
+      const copy = response.clone();
+      caches.open(name).then((cache) => cache.put(request, copy));
+    }
+    return response;
+  }));
+}
+async function openPage(request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+  try {
+    return await fetch(request);
+  } catch {
+    return new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } });
+  }
 }
 async function openApp(request) {
   try {
