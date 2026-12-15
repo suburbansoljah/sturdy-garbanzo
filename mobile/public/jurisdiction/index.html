@@ -162,7 +162,7 @@ async function loadLayers(){
       }
       const gj = L.geoJSON(layer.data, {
         interactive:false,                 // boundaries cannot be clicked, dragged or edited
-        style:{ color:layer.color, weight:layer.base?1.5:2.5, fillColor:layer.color, fillOpacity:layer.base?0.06:0.2 }
+        style:{ color:layer.color, weight:layer.base?1.5:2.5, fillColor:layer.color, fillOpacity:layer.base?0.15:0.4 }
       }).addTo(map);
       layer.shape = gj;
       allBounds.push(gj.getBounds());
