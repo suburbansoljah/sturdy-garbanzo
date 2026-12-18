@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowLeft, CircleHelp, ClipboardCheck, Download, FileText, Info, Landmark, Link2, Phone, Scale, X } from "lucide-react";
+import { ArrowLeft, CircleHelp, ClipboardCheck, Download, FileText, Info, Landmark, Link2, Phone, RefreshCw, Scale, X } from "lucide-react";
+import type { PortableStatus } from "@/lib/portable";
 import {
   AboutPage,
   DirectoryPage,
@@ -8,13 +9,14 @@ import {
   MirandaPage,
   TemplatesPage,
   TutorialPage,
+  UpdatesPage,
 } from "@/components/menu-pages";
 import { LocalCodes } from "@/components/local-codes";
 import { SfstPage } from "@/components/sfst";
 import { getTheme, setTheme } from "@/lib/theme";
 import { setBottomNav, useBottomNav } from "@/lib/layout-pref";
 
-export type MenuPageId = "about" | "notes" | "ordinances" | "miranda" | "sfst" | "directory" | "templates" | "downloads" | "links" | "tutorial";
+export type MenuPageId = "about" | "notes" | "ordinances" | "miranda" | "sfst" | "directory" | "templates" | "downloads" | "links" | "tutorial" | "updates";
 
 const MENU_ITEMS: { id: MenuPageId; label: string; icon: ComponentType<{ size?: number }> }[] = [
   { id: "ordinances", label: "Ordinances", icon: Landmark },
@@ -39,17 +41,23 @@ const PAGE_TITLES: Record<MenuPageId, string> = {
   downloads: "Downloads",
   links: "Links",
   tutorial: "Tutorial",
+  updates: "Updates",
 };
 
 export function SideMenu({
   open,
   onClose,
   onSelect,
+  showUpdates = false,
 }: {
   open: boolean;
   onClose: () => void;
   onSelect: (page: MenuPageId) => void;
+  showUpdates?: boolean;
 }) {
+  const items = showUpdates
+    ? [...MENU_ITEMS.slice(0, -1), { id: "updates" as MenuPageId, label: "Updates", icon: RefreshCw }, ...MENU_ITEMS.slice(-1)]
+    : MENU_ITEMS;
   const closeRef = useRef<HTMLButtonElement>(null);
   const [light, setLight] = useState(() => getTheme() === "light");
   const bottomNav = useBottomNav();
@@ -94,7 +102,7 @@ export function SideMenu({
           </button>
         </div>
         <ul className="flex-1 overflow-auto px-2">
-          {MENU_ITEMS.map(({ id, label, icon: Icon }) => (
+          {items.map(({ id, label, icon: Icon }) => (
             <li key={id}>
               <button
                 type="button"
@@ -155,7 +163,7 @@ export function SideMenu({
   );
 }
 
-export function MenuPage({ page, onBack, onNavigate, onStartTutorial }: { page: MenuPageId; onBack: () => void; onNavigate: (page: MenuPageId) => void; onStartTutorial: () => void }) {
+export function MenuPage({ page, onBack, onNavigate, onStartTutorial, portable }: { page: MenuPageId; onBack: () => void; onNavigate: (page: MenuPageId) => void; onStartTutorial: () => void; portable: PortableStatus | null }) {
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-bg text-fg">
       <header className="safe-top shrink-0 border-b border-border bg-surface">
@@ -186,6 +194,7 @@ export function MenuPage({ page, onBack, onNavigate, onStartTutorial }: { page: 
           {page === "templates" ? <TemplatesPage /> : null}
           {page === "downloads" ? <DownloadsPage /> : null}
           {page === "links" ? <LinksPage /> : null}
+          {page === "updates" && portable ? <UpdatesPage status={portable} /> : null}
           {page === "tutorial" ? <TutorialPage onStart={onStartTutorial} /> : null}
         </div>
       </main>

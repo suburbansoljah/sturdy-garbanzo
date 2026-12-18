@@ -10,15 +10,49 @@ export type FieldEntry = {
   level: string;
   summary: string;
   tags: string;
+  /** Record id from the built-in library. Not set on entries you add yourself. */
+  rid?: string;
+  /** Fingerprint of what the library last wrote, used to tell an edited entry from an untouched one. */
+  seed?: string;
 };
 
-// Bump this whenever src/data/field-library.json changes so existing installs pick up new charges.
-export const LIBRARY_VERSION = "2026-12-08";
+// Bump this whenever src/data/field-library.json changes so existing installs pick up the changes.
+export const LIBRARY_VERSION = "2026-12-15";
 const LIBRARY_VERSION_KEY = "nrs_field_library_version";
 
 async function loadLibrary(): Promise<FieldEntry[]> {
   const module = await import("@/data/field-library.json");
   return module.default as FieldEntry[];
+}
+
+/** Fingerprints of earlier library versions, by code, so untouched older entries can be refreshed. */
+async function loadLegacy(): Promise<Record<string, string[]>> {
+  const module = await import("@/data/field-library-legacy.json");
+  return module.default as Record<string, string[]>;
+}
+
+type StoredFields = Pick<FieldEntry, "code" | "category" | "title" | "level" | "summary" | "tags">;
+
+/** Small, stable fingerprint of the fields a person can see and edit. */
+export function entryHash(entry: StoredFields): string {
+  const text = [entry.code, entry.category, entry.title, entry.level, entry.summary, entry.tags].join("\u0001");
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
+function libraryFields(item: FieldEntry): StoredFields {
+  return {
+    code: item.code,
+    category: normalizeCategory(item.category),
+    title: item.title,
+    level: item.level || "Unspecified",
+    summary: item.summary,
+    tags: item.tags,
+  };
 }
 
 function readLibraryVersion(): string | null {
@@ -62,9 +96,10 @@ function openDB(): Promise<IDBDatabase> {
 }
 
 /**
- * Fresh install: loads the whole built-in charge library.
- * Existing install: adds only charges whose code is not already saved, once per library version.
- * Charges the user added or edited on the device are never overwritten.
+ * Keeps the built-in charge library up to date on this device, once per library version.
+ *  - New charges are added.
+ *  - Charges you have not changed are refreshed to the newest wording.
+ *  - Charges you edited, and charges you added yourself, are never overwritten or removed.
  */
 let initInFlight: Promise<void> | null = null;
 
@@ -79,30 +114,54 @@ export function initFieldDb(): Promise<void> {
 async function seedFieldDb(): Promise<void> {
   if (readLibraryVersion() === LIBRARY_VERSION) return;
 
-  const library = await loadLibrary();
+  const [library, legacy] = await Promise.all([loadLibrary(), loadLegacy()]);
   const db = await openDB();
   const existing = await new Promise<FieldEntry[]>((resolve, reject) => {
     const request = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
     request.onsuccess = () => resolve(request.result as FieldEntry[]);
     request.onerror = () => reject(request.error);
   });
-  const have = new Set(existing.map((item) => item.code.trim().toUpperCase()));
-  const missing = library.filter((item) => !have.has(item.code.trim().toUpperCase()));
 
-  if (missing.length > 0) {
+  const byRid = new Map<string, FieldEntry>();
+  const byCode = new Map<string, FieldEntry>();
+  for (const entry of existing) {
+    if (entry.rid) byRid.set(entry.rid, entry);
+    else byCode.set(entry.code.trim().toUpperCase(), entry);
+  }
+  const libraryRids = new Set(library.map((item) => item.rid));
+  const claimed = new Set<number>();
+  const adds: FieldEntry[] = [];
+  const puts: FieldEntry[] = [];
+  const removes: number[] = [];
+
+  for (const item of library) {
+    const fields = libraryFields(item);
+    const seed = entryHash(fields);
+    const target = (item.rid ? byRid.get(item.rid) : undefined) ?? byCode.get(fields.code.trim().toUpperCase());
+    if (!target || (target.id !== undefined && claimed.has(target.id))) {
+      adds.push({ ...fields, rid: item.rid, seed });
+      continue;
+    }
+    if (target.id !== undefined) claimed.add(target.id);
+    const untouched = target.seed ? entryHash(target) === target.seed : (legacy[fields.code] ?? []).includes(entryHash(target));
+    puts.push(untouched ? { ...fields, id: target.id, rid: item.rid, seed } : { ...target, rid: item.rid });
+  }
+
+  for (const entry of existing) {
+    if (entry.id === undefined || claimed.has(entry.id)) continue;
+    const dropped = entry.rid
+      ? !libraryRids.has(entry.rid) && Boolean(entry.seed) && entryHash(entry) === entry.seed
+      : (legacy[entry.code] ?? []).includes(entryHash(entry));
+    if (dropped) removes.push(entry.id);
+  }
+
+  if (adds.length + puts.length + removes.length > 0) {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readwrite");
       const store = tx.objectStore(STORE_NAME);
-      missing.forEach((item) =>
-        store.add({
-          code: item.code,
-          category: normalizeCategory(item.category),
-          title: item.title,
-          level: item.level || "Unspecified",
-          summary: item.summary,
-          tags: item.tags,
-        }),
-      );
+      adds.forEach((entry) => store.add(entry));
+      puts.forEach((entry) => store.put(entry));
+      removes.forEach((id) => store.delete(id));
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
@@ -133,6 +192,8 @@ export async function saveFieldEntry(entry: FieldEntry): Promise<void> {
       level: entry.level.trim() || "Unspecified",
       summary: entry.summary.trim(),
       tags: entry.tags.trim(),
+      ...(entry.rid ? { rid: entry.rid } : {}),
+      ...(entry.seed ? { seed: entry.seed } : {}),
       ...(entry.id ? { id: entry.id } : {}),
     };
     const request = entry.id ? store.put(payload) : store.add(payload);

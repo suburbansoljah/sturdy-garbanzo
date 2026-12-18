@@ -8,7 +8,9 @@ import { NotesPage, TUTORIAL_SEEN_KEY } from "@/components/menu-pages";
 import { MenuPage, SideMenu, type MenuPageId } from "@/components/side-menu";
 import { Tutorial } from "@/components/tutorial";
 import { OrdinanceMatches, StatuteElements } from "@/components/statute-extras";
+import sectionData from "@/data/field-sections.json";
 import { useBottomNav } from "@/lib/layout-pref";
+import { usePortable } from "@/lib/portable";
 import { sortByStatute } from "@/lib/statute-order";
 import {
   deleteFieldEntry,
@@ -116,6 +118,13 @@ function matchesEntry(entry: FieldEntry, query: string) {
     .includes(query);
 }
 
+const SECTIONS = Object.entries(sectionData as Record<string, string>);
+
+/** Section letter (A to Z) stored in an entry's keywords as "Sec:K". */
+function entrySection(entry: FieldEntry) {
+  return /(?:^|,\s*)Sec:([A-Z])\b/.exec(entry.tags)?.[1] ?? null;
+}
+
 function entryMatchesFilter(entry: FieldEntry, filter: FilterId, pins: string[]) {
   if (filter === "pinned") return pins.includes(entry.code);
   if (filter === "all") return true;
@@ -125,7 +134,27 @@ function entryMatchesFilter(entry: FieldEntry, filter: FilterId, pins: string[])
   if (filter === "plates") return category.includes("plate") || category.includes("reg");
   if (filter === "criminal") return category.includes("crim");
   if (filter === "supervision") return category.includes("superv");
+  const words = `${entry.tags} ${entry.title}`.toLowerCase();
+  if (filter === "person") return /\bperson\b/.test(words);
+  if (filter === "property") return /\bproperty\b/.test(words);
+  if (filter === "drugs") return /\b(drugs?|controlled substance|marijuana|cannabis|paraphernalia)\b/.test(words);
+  if (filter === "local") return !entry.code.toUpperCase().startsWith("NRS") || /\blocal\b/.test(words);
   return false;
+}
+
+/** Turns a built-in statute into an editable saved entry with the same data fields. */
+function draftFromStatute(statute: Statute): FieldEntry {
+  const chip = { person: "Person", property: "Property", drugs: "Drugs", traffic: "Traffic", local: "Local" }[statute.category];
+  const category = isParking(statute) ? "Parking & Capitol" : statute.category === "traffic" ? "Traffic" : "Criminal";
+  const bullets = statute.elements.map((element) => `• ${element}`).join("\n");
+  return {
+    code: statute.code,
+    category,
+    title: statute.title,
+    level: statute.level,
+    summary: [statute.summary, bullets, `City B/C: ${statute.booking} | County NOC: ${statute.noc}`].filter(Boolean).join("\n"),
+    tags: [chip, `NOC ${statute.noc}`, `BK ${statute.booking}`].join(", "),
+  };
 }
 
 function matchesPlate(plate: Plate, query: string) {
@@ -144,6 +173,7 @@ export function ReferenceApp() {
   const [tab, setTab] = useState<DeskTab>("field");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterId>("all");
+  const [section, setSection] = useState("all");
   const [pins, setPins] = useState<string[]>([]);
   const [openCodes, setOpenCodes] = useState<string[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
@@ -154,6 +184,7 @@ export function ReferenceApp() {
   const [draft, setDraft] = useState<FieldEntry | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const bottomNav = useBottomNav();
+  const portable = usePortable();
   const [tutorialOpen, setTutorialOpen] = useState(() => {
     try {
       return localStorage.getItem(TUTORIAL_SEEN_KEY) === null;
@@ -222,15 +253,22 @@ export function ReferenceApp() {
       statutes.filter(
         (statute) =>
           !savedCodes.has(statute.code.trim().toUpperCase()) &&
+          section === "all" &&
           matchesFilter(statute, filter, pins) &&
           matchesStatute(statute, needle),
       ),
-    [filter, needle, pins, savedCodes],
+    [filter, needle, pins, savedCodes, section],
   );
 
   const visibleEntries = useMemo(
-    () => entries.filter((entry) => entryMatchesFilter(entry, filter, pins) && matchesEntry(entry, needle)),
-    [entries, filter, needle, pins],
+    () =>
+      entries.filter(
+        (entry) =>
+          entryMatchesFilter(entry, filter, pins) &&
+          (section === "all" || entrySection(entry) === section) &&
+          matchesEntry(entry, needle),
+      ),
+    [entries, filter, needle, pins, section],
   );
 
   const listRows = useMemo(
@@ -467,6 +505,22 @@ export function ReferenceApp() {
                   );
                 })}
               </div>
+              <label className="mt-2 flex items-center gap-2 text-sm text-muted">
+                <span className="shrink-0">Section</span>
+                <select
+                  value={section}
+                  onChange={(event) => setSection(event.target.value)}
+                  aria-label="Section"
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-border bg-bg px-2 text-sm text-fg"
+                >
+                  <option value="all">All sections</option>
+                  {SECTIONS.map(([letter, name]) => (
+                    <option key={letter} value={letter}>
+                      {letter}: {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </>
           ) : null}
         </div>
@@ -596,6 +650,7 @@ export function ReferenceApp() {
                         onToggleOpen={() => toggleOpen(row.statute.code)}
                         onTogglePin={() => togglePin(row.statute.code)}
                         onCopy={() => void copyCite(row.statute)}
+                        onEdit={() => setDraft(draftFromStatute(row.statute))}
                       />
                     </li>
                   ),
@@ -665,6 +720,7 @@ export function ReferenceApp() {
       ) : null}
 
       <SideMenu
+        showUpdates={Boolean(portable)}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onSelect={(page) => {
@@ -675,6 +731,7 @@ export function ReferenceApp() {
       {tutorialOpen ? <Tutorial onClose={closeTutorial} setMenuOpen={setMenuOpen} /> : null}
       {menuPage ? (
         <MenuPage
+          portable={portable}
           page={menuPage}
           onBack={() => setMenuPage(null)}
           onNavigate={(page) => {
@@ -876,6 +933,7 @@ function StatuteCard({
   onToggleOpen,
   onTogglePin,
   onCopy,
+  onEdit,
 }: {
   statute: Statute;
   pinned: boolean;
@@ -884,6 +942,7 @@ function StatuteCard({
   onToggleOpen: () => void;
   onTogglePin: () => void;
   onCopy: () => void;
+  onEdit: () => void;
 }) {
   return (
     <article className="relative rounded-xl border border-border bg-surface">
@@ -940,13 +999,14 @@ function StatuteCard({
           </ol>
           <StatuteElements code={statute.code} />
           <OrdinanceMatches matchKey={`b|${statute.code}`} />
-          <button
-            type="button"
-            onClick={onCopy}
-            className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent"
-          >
-            {copied ? "Copied" : "Copy cite"}
-          </button>
+          <div className="mt-3 flex flex-wrap gap-4">
+            <button type="button" onClick={onCopy} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent">
+              {copied ? "Copied" : "Copy cite"}
+            </button>
+            <button type="button" onClick={onEdit} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent">
+              Edit
+            </button>
+          </div>
         </div>
       ) : null}
     </article>
