@@ -20,3 +20,8 @@ android/captures/
 
 # Downloaded during the Pages build
 mobile/public/nrs/
+nrs-check-report.md
+
+# Portable program build output
+portable/PatrolAssist.exe
+out/

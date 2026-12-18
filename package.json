@@ -12,7 +12,8 @@
     "build:offenses": "node --experimental-strip-types scripts/build-offenses.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "check:nrs": "node --experimental-strip-types scripts/check-nrs.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -54,9 +54,39 @@ function mapPageHash() {
 }
 
 /** Cache the built app so the Toughpad keeps working after it leaves the dock. */
+/**
+ * Lists every published file with a fingerprint. The portable program reads this list to find out
+ * which files changed. The NRS chapter files are left out: the portable program fetches those one at a time.
+ */
+export function writeSiteManifest(outDir: string) {
+  const files: { path: string; hash: string; size: number }[] = [];
+  const walk = (directory: string) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const full = resolve(directory, entry.name);
+      const path = relative(outDir, full).split("\\").join("/");
+      if (entry.isDirectory()) {
+        if (path !== "nrs") walk(full);
+      } else if (path !== "site-manifest.json" && path !== "sw.js" && !path.endsWith(".map")) {
+        const bytes = readFileSync(full);
+        files.push({ path, hash: createHash("sha256").update(bytes).digest("hex"), size: bytes.length });
+      }
+    }
+  };
+  walk(outDir);
+  files.sort((a, b) => a.path.localeCompare(b.path));
+  writeFileSync(resolve(outDir, "site-manifest.json"), JSON.stringify({ generated: new Date().toISOString(), files }));
+}
+
 function pwaPlugin(): Plugin {
+  let outDir = "";
   return {
     name: "mdc-pwa",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      if (outDir && existsSync(outDir)) writeSiteManifest(outDir);
+    },
     apply: "build",
     generateBundle(_, bundle) {
       const downloads = listDownloads();
