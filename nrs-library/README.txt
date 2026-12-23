@@ -1,0 +1,1 @@
+Nevada Revised Statutes, one plain-text file per title. Source: Nevada Legislative Counsel Bureau (leg.state.nv.us), the HTML file for each chapter. Not the official publication. Prepared by Federal Desk Book.
