@@ -1,0 +1,4 @@
+[
+  { "group": "Statutes", "title": "Nevada Revised Statutes (example)", "url": "https://www.leg.state.nv.us/NRS/", "note": "Edit or replace in src/data/links.json" },
+  { "group": "Vehicles", "title": "Nevada DMV (example)", "url": "https://dmv.nv.gov/", "note": "Edit or replace in src/data/links.json" }
+]
