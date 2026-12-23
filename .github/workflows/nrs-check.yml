@@ -1,0 +1,32 @@
+name: Check NRS against the Legislature
+
+# Compares the NRS text library in nrs-library/ with the Legislature's website and lists what differs.
+on:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Check every chapter (slow) instead of just the crime-related ones"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 14 1 * *"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Compare the library with the Legislature's site
+        run: node --experimental-strip-types scripts/check-nrs.mjs ${{ inputs.all && '--all' || '' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nrs-check
+          path: nrs-check-report.md
+          if-no-files-found: warn
