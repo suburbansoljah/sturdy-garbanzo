@@ -1,6 +1,0 @@
-[
-  { "group": "Dispatch", "name": "Dispatch (placeholder)", "number": "555-0100", "note": "Replace with the real number" },
-  { "group": "Dispatch", "name": "Records (placeholder)", "number": "555-0101", "note": "Replace with the real number" },
-  { "group": "Command", "name": "Duty Sergeant (placeholder)", "number": "555-0110", "note": "Replace with the real number" },
-  { "group": "Agencies", "name": "Detention Intake (placeholder)", "number": "555-0120", "note": "Replace with the real number" }
-]
